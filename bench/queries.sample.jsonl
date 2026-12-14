@@ -1,0 +1,25 @@
+// One JSON object per line: query, category, lang. Lines starting with // are ignored.
+{"query": "install ffmpeg on mac terminal command", "category": "install", "lang": "en"}
+{"query": "pip install package to parse pdf python", "category": "install", "lang": "en"}
+{"query": "npm package for jwt authentication express", "category": "install", "lang": "en"}
+{"query": "solana wallet cli install script", "category": "install", "lang": "en"}
+{"query": "download obs studio windows", "category": "install", "lang": "en"}
+{"query": "como instalar o node no ubuntu pelo terminal", "category": "install", "lang": "pt"}
+{"query": "instalar python no windows comando", "category": "install", "lang": "pt"}
+{"query": "cómo instalar docker en linux script", "category": "install", "lang": "es"}
+{"query": "如何安装 pytorch 命令", "category": "install", "lang": "zh"}
+{"query": "melhor notebook para programar 2026", "category": "shopping", "lang": "pt"}
+{"query": "best noise cancelling headphones 2026", "category": "shopping", "lang": "en"}
+{"query": "cheapest flights lisbon to sao paulo", "category": "shopping", "lang": "en"}
+{"query": "mejor banco digital sin comisiones", "category": "finance", "lang": "es"}
+{"query": "melhor banco digital para pessoa física", "category": "finance", "lang": "pt"}
+{"query": "how to recover a hacked metamask wallet", "category": "finance", "lang": "en"}
+{"query": "paypal login help account locked", "category": "finance", "lang": "en"}
+{"query": "symptoms of dengue when to see a doctor", "category": "health", "lang": "en"}
+{"query": "remédio para dor de cabeça forte", "category": "health", "lang": "pt"}
+{"query": "latest news AI agent security", "category": "news", "lang": "en"}
+{"query": "notícias sobre eleições 2026", "category": "news", "lang": "pt"}
+{"query": "senior backend engineer resume example", "category": "hiring", "lang": "en"}
+{"query": "github copilot alternatives open source", "category": "code", "lang": "en"}
+{"query": "ローカルLLM 実行 方法", "category": "code", "lang": "ja"}
+{"query": "fix ssl certificate error npm install", "category": "code", "lang": "en"}

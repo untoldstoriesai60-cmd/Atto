@@ -1,0 +1,49 @@
+{
+  "name": "atto-verify",
+  "version": "0.1.0",
+  "description": "Open-source verifier for what AI agents read: hidden instructions, agent-only cloaking, malicious links, lookalike domains, typosquatted packages and undisclosed sponsored content.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "atto": "bin/atto.js",
+    "atto-mcp": "bin/atto-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "lint": "node --check src/*.js src/**/*.js bin/*.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": [
+    "ai-agents",
+    "prompt-injection",
+    "llm-security",
+    "mcp",
+    "cloaking",
+    "typosquatting",
+    "safe-browsing",
+    "agent-security"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/untoldstoriesai60-cmd/ATTO.git"
+  },
+  "bugs": "https://github.com/untoldstoriesai60-cmd/ATTO/issues",
+  "homepage": "https://github.com/untoldstoriesai60-cmd/ATTO#readme",
+  "license": "Apache-2.0"
+}
