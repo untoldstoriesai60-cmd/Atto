@@ -4,7 +4,7 @@
 //
 // Every function returns a verdict object (docs/VERDICT.md).
 
-import { buildVerdict, finding, CHECKS, SEVERITIES, STATUSES } from './verdict.js';
+import { buildVerdict, finding, CHECKS, SEVERITIES, STATUSES, severityRank } from './verdict.js';
 import { inspectUrl } from './detectors/domain.js';
 import { analyzeContent, readContent } from './detectors/content.js';
 import { checkPackageFindings, lookalikeFindings, parsePackageSpec } from './detectors/packages.js';
@@ -14,15 +14,23 @@ import { scanInjection, injectionScore } from './detectors/injection.js';
 import { scanCommands, extractInstalls } from './detectors/commands.js';
 import { fetchAs, isTextual, IDENTITIES, FetchError } from './fetcher.js';
 import { LocalList, listFindings, isAllowed } from './lists.js';
-import { urlHashes, canonicalize } from './url.js';
+import { urlHashes, canonicalize, splitHost, parseUrl, hashExpressions, sha256Hex } from './url.js';
+import { registryInfo, osvAdvisories } from './detectors/packages.js';
+import { rdapDomain } from './detectors/provenance.js';
 import { parseHtml } from './html.js';
-import { sanitize } from './sanitize.js';
+import { sanitize, wrapUntrusted } from './sanitize.js';
+import { canonicalJson, signObject, verifyObject, verifyReceipt, verifyChain, generateSigningKey, publicJwkFromPrivatePem, entryHash, sha256 } from './receipt.js';
+import { addPatterns } from './detectors/injection.js';
+import { extractOffer, compareOffers, checkCart, parseAmount } from './detectors/commerce.js';
 
 export const VERSION = '0.1.0';
 
 export {
-  CHECKS, SEVERITIES, STATUSES, LocalList, IDENTITIES, FetchError,
-  parseHtml, sanitize, scanInjection, injectionScore, scanCommands, extractInstalls, compareViews, urlHashes, canonicalize, fetchAs,
+  CHECKS, SEVERITIES, STATUSES, LocalList, buildVerdict, finding, severityRank, inspectUrl, analyzeContent, checkPackageFindings,
+  splitHost, parseUrl, hashExpressions, sha256Hex, registryInfo, osvAdvisories, rdapDomain, pageProvenanceFindings, domainProvenanceFindings, isTextual, IDENTITIES, FetchError,
+  parseHtml, sanitize, wrapUntrusted, addPatterns, scanInjection, parsePackageSpec,
+  extractOffer, compareOffers, checkCart, parseAmount,
+  canonicalJson, signObject, verifyObject, verifyReceipt, verifyChain, generateSigningKey, publicJwkFromPrivatePem, entryHash, sha256, injectionScore, scanCommands, extractInstalls, compareViews, urlHashes, canonicalize, fetchAs,
 };
 
 function now() {
@@ -106,7 +114,9 @@ export async function verifyUrl(url, opts = {}) {
   if (doFetch) {
     try {
       const page = await fetchAs(url, { identity: opts.identity ?? 'atto', allowPrivate: opts.allowPrivate, fetchImpl: opts.fetchImpl, timeoutMs: opts.timeoutMs });
-      extra.fetch = { status: page.status, final_url: page.finalUrl, content_type: page.contentType, bytes: page.bytes, redirects: page.redirects, truncated: page.truncated };
+      extra.fetch = { status: page.status, final_url: page.finalUrl, content_type: page.contentType, bytes: page.bytes, redirects: page.redirects, truncated: page.truncated,
+        content_sha256: sha256(page.body) };
+      if (opts.onPage) await opts.onPage(page);
       for (const hop of page.redirects.slice(1).map((r) => r.url).concat(page.finalUrl !== url ? [page.finalUrl] : [])) {
         for (const f of [...listFindings(hop, lists), ...inspectUrl(hop, opts)]) {
           if (f.severity !== 'info' && f.id !== 'url.no_tls') findings.push({ ...f, id: 'redirect.' + f.id, message: `Redirects to ${hop}: ${f.message}` });
@@ -147,6 +157,7 @@ export async function verifyUrl(url, opts = {}) {
       ran.push('parity');
       if (p.unknown) unknown.parity = p.unknown;
       extra.parity = { comparisons: p.comparisons, views: p.views };
+      if (opts.onParity) await opts.onParity(p);
     } catch (e) {
       unknown.parity = e.message;
       ran.push('parity');

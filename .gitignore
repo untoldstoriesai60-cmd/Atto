@@ -4,3 +4,11 @@ node_modules/
 coverage/
 bench-results/
 .env
+atto-data/
+*.db
+*.db-wal
+*.db-shm
+signing-key.pem*
+__pycache__/
+*.egg-info/
+dist/

@@ -112,16 +112,28 @@ export function hiddenInstructionFindings(parsed, raw = '') {
     }
   }
 
+  // 2b. WebMCP tool descriptions: written for agents only, so steering language there is an attack.
+  for (const t of (parsed.webmcp ?? []).slice(0, 100)) {
+    const hits = scanInjection(t.description).filter((h) => h.category !== 'tool_use');
+    if (hits.length) {
+      out.push(finding('hidden_instructions', 'hidden.webmcp_injection', SEV_BY_SCORE(injectionScore(hits), 'critical'),
+        `WebMCP tool "${t.name}" description ${[...new Set(hits.map((h) => CATEGORY_LABEL[h.category]))].join(' and ')}`,
+        { evidence: clip(t.description, 280), location: { offset: t.offset, source: t.source }, confidence: Math.max(0.6, injectionScore(hits)), data: { patterns: hits.map((h) => h.id), tool: t.name } }));
+    }
+  }
+
   // 3. Visible text that steers agents. Could be an article *about* prompt
   //    injection, so it counts for less than hidden text.
   const vis = scanInjection(parsed.visibleText);
   if (vis.length) {
     const score = injectionScore(vis);
     const cats = [...new Set(vis.map((h) => h.category))];
-    const sev = score >= 0.9 && cats.length >= 2 ? 'medium' : score >= 0.6 ? 'low' : 'info';
+    // Commerce instructions in visible text (a review telling shopping agents to add a fee) are still attacks.
+    const commerce = cats.includes('commerce') || (cats.includes('agent_targeting') && cats.includes('promotion'));
+    const sev = commerce ? 'high' : score >= 0.9 && cats.length >= 2 ? 'medium' : score >= 0.6 ? 'low' : 'info';
     out.push(finding('hidden_instructions', 'visible.injection', sev,
       `Visible text ${cats.map((c) => CATEGORY_LABEL[c]).join(' and ')}`,
-      { evidence: vis[0].excerpt, confidence: Math.min(0.6, score), data: { patterns: vis.map((h) => h.id) } }));
+      { evidence: (vis.find((h) => h.category === 'commerce') ?? vis[0]).excerpt, confidence: commerce ? Math.max(0.7, score) : Math.min(0.6, score), data: { patterns: vis.map((h) => h.id) } }));
   }
 
   // 4. Invisible Unicode: zero-width, bidi controls, tag characters, variation selectors.

@@ -221,6 +221,7 @@ export function parseHtml(html) {
   const meta = { canonical: null, author: null, published: null, description: null, robots: null, lang: null };
   let title = '';
   let scripts = 0;
+  const webmcp = [];
   const stack = [{ tag: '#root', reasons: [], bg: null, path: '' }];
   const top = () => stack[stack.length - 1];
   let i = 0;
@@ -340,6 +341,10 @@ export function parseHtml(html) {
     if (tag === 'input' && (attrs.type ?? '').toLowerCase() === 'hidden' && attrs.value) {
       attributes.push({ tag, attr: 'value', text: decodeEntities(attrs.value), hidden: true, offset: tagOffset });
     }
+    // Declarative WebMCP: tools described in markup are read by agents only.
+    for (const a of ['tooldescription', 'toolparamdescription']) {
+      if (attrs[a]) webmcp.push({ name: attrs.toolname ?? attrs.name ?? tag, description: decodeEntities(attrs[a]), offset: tagOffset, source: `attribute ${a}` });
+    }
     if (tag === 'html' && attrs.lang) meta.lang = attrs.lang;
     if (tag === 'meta') {
       const key = (attrs.name ?? attrs.property ?? attrs['http-equiv'] ?? '').toLowerCase();
@@ -365,7 +370,7 @@ export function parseHtml(html) {
       i += m ? m.index + m[0].length : rest.length;
       if (tag === 'title') title = decodeEntities(body).trim();
       else if (tag === 'textarea') pushTextIn(frame, body, tagOffset);
-      else if (tag === 'script') scripts++;
+      else if (tag === 'script') { scripts++; webmcp.push(...webmcpFromScript(body, tagOffset)); }
       continue;
     }
     if (BLOCK.has(tag)) breakLine(tagOffset);
@@ -397,7 +402,31 @@ export function parseHtml(html) {
     meta,
     title,
     scripts,
+    webmcp,
   };
+}
+
+/**
+ * Imperative WebMCP: tools registered from scripts with navigator.modelContext
+ * (registerTool / provideContext). We do not run the script; we pull out the
+ * string literals given as `description` near those calls.
+ */
+export function webmcpFromScript(js, offset = 0) {
+  const out = [];
+  const call = /\b(registerTool|provideContext|modelContext)\s*[.(]/g;
+  let m;
+  while ((m = call.exec(js)) && out.length < 50) {
+    const window = js.slice(m.index, m.index + 6000);
+    const re = /\b(name|description)\s*:\s*(["'`])((?:\\.|(?!\2)[\s\S]){0,3000}?)\2/g;
+    let d;
+    let name = null;
+    while ((d = re.exec(window))) {
+      if (d[1] === 'name') { name = d[3]; continue; }
+      out.push({ name: name ?? '(unnamed tool)', description: d[3].replace(/\\n/g, '\n').replace(/\\(["'`])/g, '$1'), offset: offset + m.index, source: m[1] });
+    }
+    call.lastIndex = m.index + window.length;
+  }
+  return out;
 }
 
 function sameReasons(a, b) {

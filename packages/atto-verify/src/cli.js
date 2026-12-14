@@ -20,6 +20,8 @@ Usage:
                                                      Run the local verdict API
   atto mcp                                           Run the MCP server on stdio
   atto bench <run|score> ...                         Public index harness (see docs/METHODOLOGY.md)
+  atto receipt verify <receipt.json> --keys <keys.json|url> [--content <file>]
+                                                     Verify an Atto Ledger receipt (or a list of entries) offline
 
 Options:
   --json             Print the full verdict as JSON
@@ -38,7 +40,7 @@ export function parseArgs(argv) {
       const [k, inline] = a.slice(2).split('=', 2);
       const key = k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
       const next = argv[i + 1];
-      const takesValue = ['url', 'type', 'agents', 'port', 'host', 'apiKey', 'list', 'timeout', 'maxChars', 'drop', 'provider', 'queries', 'out', 'limit', 'concurrency', 'in', 'n'].includes(key);
+      const takesValue = ['url', 'type', 'agents', 'port', 'host', 'apiKey', 'list', 'timeout', 'maxChars', 'drop', 'provider', 'queries', 'out', 'limit', 'concurrency', 'in', 'n', 'keys', 'content'].includes(key);
       let val = true;
       if (inline !== undefined) val = inline;
       else if (takesValue && next !== undefined) { val = next; i++; }
@@ -155,9 +157,21 @@ export async function main(argv = process.argv.slice(2), io = { stdout: process.
         return new Promise(() => {}); // run until killed
       }
       case 'mcp': {
-        const { runStdio } = await import('./mcp.js');
-        runStdio(base);
+        const { runStdio, configFromEnv } = await import('./mcp.js');
+        runStdio(configFromEnv(process.env, base));
         return new Promise(() => {});
+      }
+      case 'receipt': {
+        const [, sub, file] = args._;
+        if (sub !== 'verify' || !file || !args.keys) throw usage('atto receipt verify <receipt.json> --keys <keys.json|https://…/.well-known/atto-keys.json>');
+        const { verifyReceipt, verifyChain } = await import('./receipt.js');
+        const keys = /^https?:/.test(args.keys) ? await (await fetch(args.keys)).json() : JSON.parse(readFileSync(args.keys, 'utf8'));
+        const data = JSON.parse(readInput(file));
+        const r = Array.isArray(data) || Array.isArray(data.entries)
+          ? verifyChain(Array.isArray(data) ? data : data.entries, keys)
+          : verifyReceipt(data.entry ?? data, keys, { content: args.content ? readFileSync(args.content, 'utf8') : undefined });
+        print(args.json ? JSON.stringify(r, null, 2) : r.valid ? c(32, 'VALID') + (r.count ? ` chain of ${r.count} entries, head ${r.head}` : ` receipt seq ${r.seq}, key ${r.kid}`) : c(31, 'INVALID') + '\n  ' + r.problems.join('\n  '));
+        return r.valid ? 0 : 2;
       }
       case 'bench': {
         const { benchMain } = await import('./bench/run.js');

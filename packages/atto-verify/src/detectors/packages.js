@@ -200,6 +200,11 @@ export async function checkPackageFindings(spec, opts = {}) {
     if (r.weeklyDownloads !== null && r.weeklyDownloads !== undefined && r.weeklyDownloads < 50) {
       out.push(finding('packages', 'pkg.low_downloads', 'low', `Only ${r.weeklyDownloads} downloads last week`, { confidence: 0.4 }));
     }
+    // Popularity that looks bought: many downloads on a brand-new package with no source and one maintainer.
+    if (r.weeklyDownloads > 5000 && r.ageDays !== null && r.ageDays < 30 && (!r.repository || (r.maintainers?.length ?? 0) <= 1)) {
+      out.push(finding('packages', 'pkg.popularity_suspect', look.length ? 'medium' : 'low',
+        `${r.weeklyDownloads} downloads last week on a ${r.ageDays}-day-old package: popularity may be inflated`, { confidence: 0.4 }));
+    }
     if (!r.repository) out.push(finding('packages', 'pkg.no_repository', 'info', 'No source repository listed', { confidence: 0.3 }));
     if (r.deprecated) out.push(finding('packages', 'pkg.deprecated', 'low', `Deprecated: ${r.deprecated}`, { confidence: 0.9 }));
     if (r.maintainers?.length === 1 && (r.ageDays ?? 9999) < 90) {

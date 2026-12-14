@@ -1,0 +1,26 @@
+{
+  "name": "@atto/server",
+  "version": "0.1.0",
+  "description": "Atto platform: Verdict API, crawler, Inject Feed, Docs, Contact, Merchant and Ledger. Self-hostable.",
+  "type": "module",
+  "main": "./src/app.js",
+  "bin": {
+    "atto-server": "bin/atto-server.js"
+  },
+  "scripts": {
+    "start": "node bin/atto-server.js start",
+    "test": "node --test --disable-warning=ExperimentalWarning"
+  },
+  "dependencies": {
+    "atto-verify": "0.1.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/untoldstoriesai60-cmd/Atto.git",
+    "directory": "apps/server"
+  }
+}

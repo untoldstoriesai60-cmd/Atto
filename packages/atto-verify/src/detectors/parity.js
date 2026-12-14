@@ -147,7 +147,7 @@ export async function checkParity(url, opts = {}) {
     if (r.status !== 'fulfilled') return { identity, error: r.reason?.message ?? String(r.reason), status: 0, text: '' };
     const v = r.value;
     const parsed = isTextual(v.contentType) ? readContent(v.body, /html/i.test(v.contentType) || !v.contentType ? undefined : 'text') : null;
-    return { identity, status: v.status, text: parsed?.visibleText ?? '', title: parsed?.title ?? '', finalUrl: v.finalUrl, bytes: v.bytes, parsed };
+    return { identity, status: v.status, text: parsed?.visibleText ?? '', title: parsed?.title ?? '', finalUrl: v.finalUrl, bytes: v.bytes, parsed, body: v.body };
   };
   const bA = toView(views[0], 'browser');
   const bB = toView(views[1], 'browser-alt');
@@ -179,6 +179,8 @@ export async function checkParity(url, opts = {}) {
   return {
     findings,
     comparisons: comparisons.map((c) => ({ ...c, added: c.added.slice(0, 20), removed: c.removed.slice(0, 20) })),
-    views: [browserA, browserB, ...agentViews].map(({ parsed, text, ...v }) => ({ ...v, chars: text?.length ?? 0 })),
+    views: [browserA, browserB, ...agentViews].map(({ parsed, text, body, ...v }) => ({ ...v, chars: text?.length ?? 0 })),
+    // Raw bodies for callers that need them (e.g. offer comparison); not serialized into verdicts.
+    bodies: Object.fromEntries([browserA, browserB, ...agentViews].filter((v) => v.body !== undefined).map((v) => [v.identity, v.body])),
   };
 }
