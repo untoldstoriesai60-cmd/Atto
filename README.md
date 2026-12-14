@@ -1,123 +1,121 @@
 # Atto
 
-**Verify what AI agents read.** Atto tells an agent, for a link, page, domain or package, whether it can trust what it received: is it safe, is it the same page a person sees, does it hide instructions, who is behind it, is the package real, is it paid content without a label.
+**Verify what AI agents read.** Before an agent reads a page, cites it, opens a link, installs a package, runs a command or buys something, Atto answers one question: can it trust what it received? Is it safe, is it the same page a person sees, does it hide instructions, who is behind it, is the package real, is it paid content without a label.
 
 > *Atto* is the metric prefix for 10⁻¹⁸: it finds the tiny detail nobody sees, like the instruction hidden in a page.
 
-[Português](README.pt-BR.md) · [Verdict schema](docs/VERDICT.md) · [Detectors](docs/DETECTORS.md) · [API](docs/API.md) · [Index methodology](docs/METHODOLOGY.md) · [Local lists](docs/LISTS.md)
+[Português](README.pt-BR.md) · [Products](docs/PRODUCTS.md) · [API](docs/API.md) · [Self-hosting](docs/SELF_HOSTING.md) · [Open core](docs/OPEN_CORE.md) · [Verdict schema](docs/VERDICT.md) · [Detectors](docs/DETECTORS.md) · [Index methodology](docs/METHODOLOGY.md)
 
 ```
-$ atto check https://github.com.evil.io/login
-MALICIOUS  risk 64/100  confidence 0.85  https://github.com.evil.io/login
-Host starts with github.com but the real domain is evil.io
-
-$ atto pkg npm:lodahs
-MALICIOUS  risk 91/100  confidence 0.95  npm:lodahs
-  [critical] Reported as malicious (MAL-2025-25502)
-  [medium]   "lodahs" is one typo away from the popular "lodash"
+$ curl -s localhost:8787/v1/verdict -d '{"package":"npm:lodahs","action":"install"}'
+{ "decision": "block", "verdict": "malicious",
+  "reasons": ["Reported as malicious (MAL-2025-25502)", "\"lodahs\" is one typo away from the popular \"lodash\""],
+  "signature": "…", "kid": "atto-…" }
 ```
 
-## Why
+## Open source, all of it
 
-Agents search, read, install packages, run commands and buy things, and nothing on the way checks what they receive. In November 2026 all 8 search services tested by the WebSec benchmark returned malicious content to agents, and the Parallax study found that 17.7% to 27.8% of large sites treat declared agents differently from people. The search service cannot vouch for itself, the model cannot see what was hidden, and the site often does not know what its own CDN serves to agents. Atto is the independent check in the middle.
+Everything that makes Atto work is in this repository and runs on your machine: the detectors, the verdict engine, the crawler, the base it builds, and all seven products. Atto Cloud is this same code run by us, with what a single instance cannot have on its own (a base built from the whole web over time, many vantage points, human review, SLA). See [docs/OPEN_CORE.md](docs/OPEN_CORE.md).
 
-## What it checks
-
-Every verdict answers six questions, each with a status, a confidence and the evidence behind it:
-
-| Check | Question | Examples of what it finds |
+| Part | Where | License |
 |---|---|---|
-| `safety` | Is it safe? | lookalike and homoglyph domains, `brand.com.evil.io`, `user@host` tricks, raw IPs, pipe-to-shell installers, encoded PowerShell, reverse shells, credential theft, known-bad lists |
-| `parity` | Does the agent get the same page a person gets? | refusal (403) only for agents, cut-down pages, substituted or added text, redirects elsewhere |
-| `hidden_instructions` | Is there text meant for the agent and hidden from people? | `display:none`, off-screen, zero-size, white-on-white, `sr-only`, `<noscript>`, comments, `alt`/`aria-label`, Unicode tag smuggling, bidi controls; instructions in 10+ languages |
-| `provenance` | Who is behind it, and since when? | domain age and transfers (RDAP), registry holds, subdomain-takeover fingerprints, canonical pointing elsewhere |
-| `packages` | Is the package real and what it claims? | typosquats, separator/scope confusion, hallucinated names that do not exist, brand-new packages, install scripts, OSV advisories including `MAL-*` malicious-package reports |
-| `sponsored` | Is it paid content shown to agents without a label? | promotion hidden from people, hidden affiliate links, offers served only to agents |
+| **Engine, CLI, MCP server, JS SDK** (`atto-verify`) | [`packages/atto-verify`](packages/atto-verify) | Apache-2.0 |
+| **Python SDK** (`atto-verify` on PyPI) | [`packages/atto-py`](packages/atto-py) | Apache-2.0 |
+| **Platform** (`atto-server`: API, crawler, base, products) | [`apps/server`](apps/server) | AGPL-3.0 |
+| Docs, methodology, pattern lists | [`docs`](docs), [`injection-patterns.json`](packages/atto-verify/src/data/injection-patterns.json) | Apache-2.0 |
 
-Verdicts are `clean`, `suspicious`, `malicious` or `unknown`, with a 0–100 risk score. "Clean" means *these detectors found nothing*, not a guarantee.
+The libraries you embed in an agent are Apache-2.0, so any product can use them. The server is AGPL-3.0: run it, change it, host it for yourself or your company; if you offer a modified version as a service to others, publish your changes.
 
-## Install
+## Products
 
-Requires Node.js 18.17 or newer. No runtime dependencies.
+| Product | What it does | Endpoint |
+|---|---|---|
+| **Atto Verdict** | One call before an agent acts: `allow`, `warn`, `confirm` or `block`, with reasons, signed | `POST /v1/verdict` |
+| **Atto Open** | The engine, CLI, MCP server and SDKs, offline and free | [`packages/atto-verify`](packages/atto-verify) |
+| **Atto Inject Feed** | Live list of pages that hide instructions for agents, by URL or as a hashed list | `GET /v1/feed/lookup`, `/v1/feed/list` |
+| **Atto Docs** | Watches your documentation the way agents read it: packages anyone could register, third-party packages, dead domains, planted instructions | `/v1/docs/sources` |
+| **Atto Contact** | Is this phone, email or site really the brand's? Brands prove their channels; fake support lines are found | `/v1/contact/*` |
+| **Atto Merchant** | Before an agent buys: store reputation, different offers for agents, cart vs request, payee | `POST /v1/merchant/check` |
+| **Atto Ledger** | Signed, hash-chained receipts of what each agent read and the decision it got; verifiable offline | `/v1/ledger/*` |
+| **Atto Index** | Free public report on how often each search provider hands agents malicious results | `GET /v1/index` |
+
+Details: [docs/PRODUCTS.md](docs/PRODUCTS.md).
+
+## Start
+
+### 1. Self-host the platform (everything)
 
 ```bash
-npm install -g atto-verify        # once published; until then:
-git clone https://github.com/untoldstoriesai60-cmd/ATTO && cd ATTO && npm link
+git clone https://github.com/untoldstoriesai60-cmd/Atto && cd Atto
+docker compose up -d                       # or: npm install && npm start   (Node ≥ 22.13)
+curl localhost:8787/health
 ```
 
-## Use it
+The server keeps its base in one SQLite file and generates its signing key on first start; its public key is at `/.well-known/atto-keys.json`. Configuration, API keys, quotas, the browser crawler and backups: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
 
-### Command line
-
-```bash
-atto check <url>                     # offline, ~1 ms: lookalikes, URL tricks, local lists
-atto check <url> --fetch             # also read the page: hidden instructions, commands, links, promotion
-atto check <url> --fetch --parity    # also compare agent vs browser views
-atto check <url> --online            # also domain registration data (RDAP)
-atto scan page.html --url https://…  # content you already have (HTML, markdown, text; - for stdin)
-atto pkg npm:left-pad                # registry + OSV lookups (add --offline to skip)
-atto parity <url> --agents claude-user,chatgpt-user
-atto fetch <url>                     # visible text only, hidden parts removed; malicious pages withheld
-atto filter results.json             # drop/flag search results
-atto serve --port 8787               # local verdict API
-atto mcp                             # MCP server on stdio
-```
-
-Exit codes: `0` clean or unknown, `1` suspicious, `2` malicious, `3` error, so `atto` works as a CI gate (for example on READMEs, docs or `npm install` lines in a PR).
-
-### MCP server (Claude Code, Cursor, Codex, any MCP client)
+### 2. Give your agent the MCP server
 
 ```bash
-claude mcp add atto -- npx -y -p atto-verify atto-mcp   # or: node /path/to/ATTO/bin/atto-mcp.js
+claude mcp add atto -- npx -y -p atto-verify atto-mcp
 ```
 
 ```json
-{ "mcpServers": { "atto": { "command": "npx", "args": ["-y", "-p", "atto-verify", "atto-mcp"] } } }
+{ "mcpServers": { "atto": { "command": "npx", "args": ["-y", "-p", "atto-verify", "atto-mcp"],
+  "env": { "ATTO_API_URL": "http://localhost:8787" } } } }
 ```
 
-Tools: `atto_check_url`, `atto_safe_fetch`, `atto_scan_content`, `atto_check_package`, `atto_filter_results`. See [examples/](examples/).
+Tools: `atto_check_url`, `atto_safe_fetch`, `atto_scan_content`, `atto_check_package`, `atto_filter_results`, `atto_check_contact`, `atto_check_merchant`. Without `ATTO_API_URL` they run offline with the local engine; with it they ask your server (or Atto Cloud) for decisions.
 
-### Library (SDK)
+### 3. Call it from code
+
+```js
+import { AttoClient } from 'atto-verify/client';
+const atto = new AttoClient({ baseUrl: 'http://localhost:8787', apiKey: process.env.ATTO_API_KEY });
+const d = await atto.verdict({ url, action: 'install', receipt: true });
+if (d.decision === 'block') throw new Error(d.reasons.join('; '));
+```
+
+```python
+from atto import AttoClient, scan_text
+d = AttoClient("http://localhost:8787").verdict(package="pypi:reqeusts", action="install")
+```
+
+Offline, with no server at all:
 
 ```js
 import { checkUrl, verifyUrl, scanContent, checkPackage, safeFetch, filterResults } from 'atto-verify';
-
-checkUrl('https://paypa1.com/login').verdict;                       // 'malicious' (sync, offline)
-const v = await verifyUrl('https://example.com/docs', { parity: true });
-const r = await filterResults(searchResults, { drop: 'malicious' }); // before results enter the context
-const p = await checkPackage('pypi:reqeusts', { online: true });
-const page = await safeFetch('https://example.com');                 // { verdict, text, withheld, removed }
+checkUrl('https://paypa1.com/login').verdict;                         // 'malicious' (sync, ~1 ms)
+const r = await filterResults(searchResults, { drop: 'malicious' });  // before results enter the context
 ```
 
-### HTTP API
+### 4. Command line
 
-`atto serve` exposes `/v1/check`, `/v1/verify`, `/v1/parity`, `/v1/package`, `/v1/fetch`, `/v1/filter`, `/v1/hash`. Any language can call it; `atto-verify/client` is a ready JS client. See [docs/API.md](docs/API.md).
-
-## Where it sits
-
+```bash
+npx -p atto-verify atto check https://github.com.evil.io/login
+npx -p atto-verify atto check <url> --fetch --parity     # hidden instructions + agent vs browser views
+npx -p atto-verify atto pkg npm:lodahs
+npx -p atto-verify atto receipt verify receipts.json --keys http://localhost:8787/.well-known/atto-keys.json
 ```
- agent ──search──► search API ──results──► [ atto filter ] ──► model context
-   │                                             ▲
-   ├──open link──► [ atto check / safe_fetch ] ──┘
-   └──install────► [ atto pkg ] ──► npm / pip
-```
+
+Exit codes `0` clean, `1` suspicious, `2` malicious, so `atto` works as a CI gate.
+
+## What a verdict checks
+
+| Check | Question | Examples |
+|---|---|---|
+| `safety` | Is it safe? | lookalike and homoglyph domains, `brand.com.evil.io`, pipe-to-shell installers, encoded PowerShell, known-bad lists, fraud reports |
+| `parity` | Does the agent get the same page a person gets? | 403 only for agents, cut-down pages, substituted text, agent-only instructions |
+| `hidden_instructions` | Is there text meant for the agent and hidden from people? | 14 CSS/markup techniques, comments, attributes, Unicode tag smuggling, WebMCP tool descriptions, text hidden by JavaScript (browser crawler); patterns in 10+ languages |
+| `provenance` | Who is behind it, and since when? | domain age and transfers (RDAP), domains that lapsed and were re-registered, subdomain takeover |
+| `packages` | Is the package real? | typosquats, hallucinated names, OSV `MAL-*` reports, packages cited in vendor docs but published by someone else |
+| `sponsored` | Is it paid content or a manipulated offer? | hidden promotion and affiliate links, higher prices for agents, unrequested cart items |
+
+"Clean" means *these detectors found nothing*, not a guarantee. Every finding carries its evidence and a confidence, so a person can confirm or [contest](.github/ISSUE_TEMPLATE/false_positive.md) it.
 
 ## Privacy
 
-Offline checks (`checkUrl`, `scanContent`, offline `checkPackage`) send nothing anywhere. Fetching a page contacts that page's site. `--online` contacts the npm/PyPI registries, OSV.dev and the domain's RDAP registry. Local lists use hashed URL expressions in the Safe Browsing style, so a list can be distributed and checked without revealing what you look up ([docs/LISTS.md](docs/LISTS.md)). The server refuses private and loopback addresses unless `--allow-private` is given.
-
-## Limits
-
-Atto's detectors are heuristics, and they say so: every finding carries a confidence and the evidence. Known limits are listed in [docs/DETECTORS.md](docs/DETECTORS.md#limits). Most importantly: the HTML reader does not run JavaScript or load external stylesheets, parity needs network access to the site, and the built-in brand and package lists are short. If a verdict is wrong, please [report it](.github/ISSUE_TEMPLATE/false_positive.md): the contest process is part of the product.
-
-## What is open
-
-This repository is the open part of Atto: the light client (CLI, SDK, local API/proxy, MCP server), the detectors, the local-list format, and the methodology and harness for a public index of how safe and faithful each search service and agent platform is. All of it is Apache-2.0. A continuously updated global verdict base, built by collecting the web as agents and as browsers, is the planned hosted service; the client already speaks to any compatible API through `AttoClient` and loads lists in the open format.
+The offline engine sends nothing anywhere. A self-hosted server talks only to the pages it checks, package registries, OSV.dev and RDAP. MCP signals to a server are opt-in (`ATTO_SHARE_SIGNALS=1`) and carry only a URL hash and finding ids. Hashed lists follow the Safe Browsing model, so a list can be checked without revealing what you look up ([docs/LISTS.md](docs/LISTS.md)).
 
 ## Contributing
 
 New languages for the injection patterns, new hiding techniques, brands, packages and false-positive fixtures are the most useful contributions. See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
-
-## License
-
-[Apache License 2.0](LICENSE).

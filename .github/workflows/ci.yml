@@ -5,7 +5,8 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  engine:
+    name: atto-verify (Node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -17,6 +18,9 @@ jobs:
             node: 22
           - os: macos-latest
             node: 22
+    defaults:
+      run:
+        working-directory: packages/atto-verify
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,3 +29,41 @@ jobs:
       - run: npm test
       - run: node bin/atto.js check https://github.com
       - run: node bin/atto.js scan test/fixtures/benign-article.html
+
+  server:
+    name: atto-server (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test -w @atto/server
+
+  python:
+    name: atto-py (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+        working-directory: packages/atto-py
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t atto-server .
+      - run: |
+          docker run -d --name atto -p 8787:8787 atto-server
+          for i in $(seq 1 20); do curl -fs localhost:8787/health && break; sleep 1; done
+          curl -fs -X POST localhost:8787/v1/check -d '{"url":"https://paypa1.com/login"}' | grep -q malicious

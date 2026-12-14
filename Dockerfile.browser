@@ -1,0 +1,18 @@
+# atto-server with a real browser for the crawler (ATTO_BROWSER=1): catches text
+# hidden by JavaScript or external CSS. Larger image; use it for the worker.
+FROM mcr.microsoft.com/playwright:v1.49.1-noble
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY packages/atto-verify ./packages/atto-verify
+COPY apps/server ./apps/server
+RUN npm ci --omit=dev --ignore-scripts \
+ && npm install --no-save --ignore-scripts playwright@1.49.1 \
+ && rm -rf packages/atto-verify/test apps/server/test \
+ && mkdir -p /data && chown pwuser:pwuser /data
+
+ENV NODE_ENV=production ATTO_DATA_DIR=/data ATTO_HOST=0.0.0.0 PORT=8787 ATTO_BROWSER=1
+VOLUME /data
+EXPOSE 8787
+USER pwuser
+CMD ["node", "apps/server/bin/atto-server.js", "start"]

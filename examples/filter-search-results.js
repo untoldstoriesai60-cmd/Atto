@@ -1,7 +1,7 @@
 // Put Atto between a search API and the model: drop malicious results, flag
 // suspicious ones, strip hidden instructions from snippets.
 //   node examples/filter-search-results.js
-import { filterResults } from '../src/index.js';
+import { filterResults } from 'atto-verify';
 
 // Replace with your search provider's results.
 const results = [

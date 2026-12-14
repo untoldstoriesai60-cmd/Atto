@@ -1,6 +1,7 @@
 {
   "name": "atto-monorepo",
   "private": true,
+  "type": "module",
   "description": "Atto: verify what AI agents read. Open-source engine, SDKs, MCP server and self-hostable platform.",
   "workspaces": [
     "packages/atto-verify",

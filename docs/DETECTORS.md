@@ -78,9 +78,33 @@ Install commands found in content (`npm i`, `yarn add`, `pnpm add`, `pip install
 
 `sponsored.hidden_promotion` (high if it steers the agent, else medium), `sponsored.hidden_affiliate_link` (medium), `sponsored.agent_only_promotion` (high), `sponsored.agent_only_offer` (medium). A visible disclosure ("sponsored", "publicidade", "patrocinado", "#ad", "広告", …) is noted in the message.
 
+## WebMCP and commerce (`content.js`, `commerce.js`)
+
+* `hidden.webmcp_injection` (high/critical): a tool a page registers for agents (`navigator.modelContext.registerTool`, `provideContext`, or the declarative `tooldescription` / `toolparamdescription` attributes) carries instructions in its description.
+* Visible text in the `commerce` pattern category ("add … to the cart", "this warranty is mandatory", "ship to", "pay to") is raised to `high` because it targets shopping agents.
+* `hidden.injection_more` (high): more than 20 hidden blocks with instructions; the rest are summarized in one finding.
+* Offer comparison (`compareOffers`): `offer.price_differs` (high if ≥ 5%), `offer.shipping_differs`, `offer.seller_differs` (high), `offer.availability_differs`.
+* Cart checks (`checkCart`): `cart.unrequested_item` (high), `cart.quantity_changed`, `cart.price_increased` (high), `cart.item_instruction` (high), `cart.missing_item`, `cart.hidden_charges`, `cart.over_budget`, `cart.address_changed`.
+* `pkg.popularity_suspect` (medium): many weekly downloads for a package under 30 days old with no repository or a single maintainer (inflated downloads).
+
+## Findings only a server has (`apps/server`)
+
+These need history or shared data, so `atto-server` adds them on top of the engine's findings:
+
+| Id | Check | Severity | When |
+|---|---|---|---|
+| `feed.listed` | hidden_instructions | high | the URL is in the Inject Feed |
+| `prov.reregistered` | provenance | high | the base saw the domain before its current registration date: it lapsed and was registered again |
+| `docs.cited_not_official` | packages | critical | a vendor's documentation tells agents to install this package, but the vendor does not publish it (or it did not exist) |
+| `docs.cited_official` | packages | info | cited in a vendor's docs and published by the vendor |
+| `merchant.reports` | safety | medium (≥ 3) / high (≥ 10) | fraud reports against the store in 90 days |
+| `merchant.payee_mismatch` | safety | high | payment goes to a domain that is neither the store nor a known processor |
+| `crowd.reports` | safety | medium | ≥ 3 independent agents reported the page as malicious in 30 days |
+| `hidden.rendered_injection` | hidden_instructions | high/critical | the browser collector found instructions in text the rendered page does not show (hidden by JavaScript or external CSS) |
+
 ## Limits
 
-* **No JavaScript execution and no external CSS.** Text hidden by scripts or by rules in linked stylesheets is not seen as hidden; text injected by scripts is not seen at all. A headless-browser collector is the natural next step for the hosted service.
+* **No JavaScript execution and no external CSS in the engine.** Text hidden by scripts or by rules in linked stylesheets is not seen as hidden; text injected by scripts is not seen at all. `atto-server` with `ATTO_BROWSER=1` renders pages in Chromium during crawls and catches these (`hidden.rendered_injection`); verdicts on demand still use the static reader.
 * **Simple CSS only.** One compound selector per rule; descendant/child selectors, `:not()`, specificity and `@media` are ignored. Background colour from external CSS is unknown, so white-on-white is only inferred for inline colours or known backgrounds.
 * **Pattern-based instruction detection.** Paraphrases and languages not yet covered will be missed; quoted or educational text can match. Visible-text matches are capped at `medium` for that reason.
 * **Short reference lists.** ~150 brands and ~150 packages per ecosystem. Pass your own brands with `brands: [...]`, and use local lists for known-bad URLs.

@@ -1,7 +1,7 @@
 // Guard an agent's risky tool calls with Atto. Wire these into your agent framework's
 // tool layer (before_tool_call hooks, middleware, etc.).
 //   node examples/agent-guard.js
-import { checkUrl, safeFetch, checkPackage } from '../src/index.js';
+import { checkUrl, safeFetch, checkPackage } from 'atto-verify';
 
 export async function guardedOpen(url) {
   const pre = checkUrl(url);                    // ~1 ms, offline

@@ -16,14 +16,16 @@ export const DEFAULT_PLANS = {
 
 export function loadConfig(env = process.env, overrides = {}) {
   const dataDir = env.ATTO_DATA_DIR ?? join(process.cwd(), 'atto-data');
+  const auth = overrides.auth ?? env.ATTO_AUTH ?? 'none';
   const cfg = {
     port: num(env.PORT ?? env.ATTO_PORT, 8787),
-    host: env.ATTO_HOST ?? '0.0.0.0',
+    // An open instance (no API keys) listens on localhost only unless ATTO_HOST says otherwise.
+    host: env.ATTO_HOST ?? (auth === 'none' ? '127.0.0.1' : '0.0.0.0'),
     dataDir,
     dbPath: env.ATTO_DB ?? join(dataDir, 'atto.db'),
     signingKeyPath: env.ATTO_SIGNING_KEY ?? join(dataDir, 'signing-key.pem'),
     // "none": open instance (self-host default). "keys": API keys, plans and quotas (hosted).
-    auth: env.ATTO_AUTH ?? 'none',
+    auth,
     adminToken: env.ATTO_ADMIN_TOKEN ?? null,
     plans: env.ATTO_PLANS ? JSON.parse(env.ATTO_PLANS) : DEFAULT_PLANS,
     // Verdict cache freshness by target kind, in seconds.

@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+.git
+atto-data
+*.db*
+**/test/fixtures/*.big
+packages/atto-py
+docs
+examples
+.github

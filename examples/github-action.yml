@@ -12,13 +12,13 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: git clone --depth 1 https://github.com/untoldstoriesai60-cmd/ATTO /tmp/atto
+      - run: git clone --depth 1 https://github.com/untoldstoriesai60-cmd/Atto /tmp/atto
       - name: Scan changed docs
         run: |
           status=0
           for f in $(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}...HEAD -- '*.md' '*.mdx' '*.html'); do
             echo "::group::$f"
-            node /tmp/atto/bin/atto.js scan "$f" || code=$?
+            node /tmp/atto/packages/atto-verify/bin/atto.js scan "$f" || code=$?
             echo "::endgroup::"
             if [ "${code:-0}" -ge 2 ]; then status=1; fi
             code=0

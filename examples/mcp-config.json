@@ -2,7 +2,7 @@
   "mcpServers": {
     "atto": {
       "command": "node",
-      "args": ["/absolute/path/to/ATTO/bin/atto-mcp.js"],
+      "args": ["/absolute/path/to/Atto/packages/atto-verify/bin/atto-mcp.js"],
       "env": { "ATTO_LISTS": "" }
     }
   }

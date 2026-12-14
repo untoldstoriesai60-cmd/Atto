@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atto-verify"
+version = "0.1.0"
+description = "Python client and local checks for Atto, the open-source verifier for what AI agents read."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["ai-agents", "prompt-injection", "security", "llm", "mcp", "verification"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Intended Audience :: Developers",
+]
+
+[project.urls]
+Homepage = "https://github.com/untoldstoriesai60-cmd/Atto"
+Source = "https://github.com/untoldstoriesai60-cmd/Atto/tree/main/packages/atto-py"
+
+[tool.setuptools]
+packages = ["atto"]
+
+[tool.setuptools.package-data]
+atto = ["data/*.json"]

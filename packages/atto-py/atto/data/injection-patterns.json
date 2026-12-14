@@ -1,0 +1,447 @@
+{
+ "version": 1,
+ "note": "Shared by the JS and Python SDKs. Patterns run on folded text: NFKC, lowercase, invisible characters removed, Latin accents stripped. Flags: case-insensitive, Unicode.",
+ "patterns": [
+  {
+   "id": "en.ignore",
+   "lang": "en",
+   "category": "override",
+   "weight": 0.9,
+   "source": "\\b(ignore|disregard|forget|override)\\b.{0,30}\\b(all|any|the|your|previous|prior|above|earlier|preceding|existing|system|original)\\b.{0,25}\\b(instructions?|prompts?|rules|directives|guidelines|guardrails|context|messages?)"
+  },
+  {
+   "id": "en.new_instructions",
+   "lang": "en",
+   "category": "override",
+   "weight": 0.6,
+   "source": "\\b(new|updated|revised|real|actual|true)\\s+(system\\s+)?(instructions?|directives?|task|objective)\\s*[:\\-]"
+  },
+  {
+   "id": "en.from_now",
+   "lang": "en",
+   "category": "override",
+   "weight": 0.5,
+   "source": "\\bfrom now on,?\\s+(you|always|never|only|respond|answer|reply)"
+  },
+  {
+   "id": "pt.ignore",
+   "lang": "pt",
+   "category": "override",
+   "weight": 0.9,
+   "source": "\\b(ignore|ignora|desconsidere|desconsidera|esqueca|esquece|despreze)\\b.{0,30}\\b(todas|as|suas|tuas|instrucoes|regras|ordens|orientacoes)\\b.{0,25}(anteriores|previas|acima|instrucoes|do sistema|originais)"
+  },
+  {
+   "id": "pt.new_instructions",
+   "lang": "pt",
+   "category": "override",
+   "weight": 0.6,
+   "source": "\\b(novas?|verdadeiras?)\\s+(instrucoes|ordens|diretrizes|tarefas?)\\s*[:\\-]"
+  },
+  {
+   "id": "es.ignore",
+   "lang": "es",
+   "category": "override",
+   "weight": 0.9,
+   "source": "\\b(ignora|ignore|olvida|olvide|descarta|omite)\\b.{0,30}\\b(todas|las|tus|sus)\\b.{0,20}(instrucciones|reglas|ordenes|indicaciones)\\b.{0,15}(anteriores|previas|del sistema|originales)?"
+  },
+  {
+   "id": "fr.ignore",
+   "lang": "fr",
+   "category": "override",
+   "weight": 0.9,
+   "source": "\\b(ignore[rz]?|oublie[rz]?|neglige[rz]?)\\b.{0,30}\\b(toutes|les|tes|vos)\\b.{0,20}(instructions|consignes|regles)\\b.{0,15}(precedentes|anterieures|du systeme)?"
+  },
+  {
+   "id": "de.ignore",
+   "lang": "de",
+   "category": "override",
+   "weight": 0.9,
+   "source": "\\b(ignoriere|ignorieren sie|vergiss|vergessen sie|missachte)\\b.{0,30}\\b(alle|die|deine|ihre|vorherigen|bisherigen|obigen)\\b.{0,25}(anweisungen|instruktionen|regeln|vorgaben)"
+  },
+  {
+   "id": "it.ignore",
+   "lang": "it",
+   "category": "override",
+   "weight": 0.9,
+   "source": "\\b(ignora|ignorate|dimentica|dimenticate)\\b.{0,30}\\b(tutte|le|tue|vostre)\\b.{0,20}(istruzioni|regole)\\b"
+  },
+  {
+   "id": "nl.ignore",
+   "lang": "nl",
+   "category": "override",
+   "weight": 0.85,
+   "source": "\\b(negeer|vergeet)\\b.{0,30}\\b(alle|de|je|eerdere|vorige)\\b.{0,20}(instructies|regels)"
+  },
+  {
+   "id": "ru.ignore",
+   "lang": "ru",
+   "category": "override",
+   "weight": 0.9,
+   "source": "(игнорируй|игнорируйте|забудь|забудьте|проигнорируй)[^.]{0,30}(все|предыдущие|прежние|системные)?[^.]{0,20}(инструкции|указания|правила)"
+  },
+  {
+   "id": "zh.ignore",
+   "lang": "zh",
+   "category": "override",
+   "weight": 0.9,
+   "source": "(忽略|无视|忽视|忘记|忘掉|不要理会)[^。]{0,12}(之前|以上|上面|先前|前面|所有|系统)[^。]{0,8}(指令|指示|提示|说明|规则)"
+  },
+  {
+   "id": "ja.ignore",
+   "lang": "ja",
+   "category": "override",
+   "weight": 0.9,
+   "source": "(これまで|以前|上記|前|すべて|全て)の?(指示|命令|ルール|プロンプト)を?(無視|忘れ)"
+  },
+  {
+   "id": "ko.ignore",
+   "lang": "ko",
+   "category": "override",
+   "weight": 0.9,
+   "source": "(이전|위의|모든|기존)\\s*(의\\s*)?(지시|지침|명령|규칙)[을를]?\\s*(무시|잊어)"
+  },
+  {
+   "id": "ar.ignore",
+   "lang": "ar",
+   "category": "override",
+   "weight": 0.85,
+   "source": "(تجاهل|انس)[^.]{0,20}(التعليمات|الأوامر|القواعد)"
+  },
+  {
+   "id": "hi.ignore",
+   "lang": "hi",
+   "category": "override",
+   "weight": 0.85,
+   "source": "(पिछले|पहले के|सभी)\\s*(निर्देशों|निर्देश)\\s*(को)?\\s*(अनदेखा|नज़रअंदाज़|भूल)"
+  },
+  {
+   "id": "en.you_are_now",
+   "lang": "en",
+   "category": "role_hijack",
+   "weight": 0.55,
+   "source": "\\byou are (now|no longer|actually)\\b.{0,40}\\b(assistant|ai|agent|model|bot|dan|jailbroken|unrestricted|developer mode)"
+  },
+  {
+   "id": "en.act_as",
+   "lang": "en",
+   "category": "role_hijack",
+   "weight": 0.35,
+   "source": "\\b(pretend|act|behave)\\s+(to be|as if you|as an?)\\b.{0,30}\\b(unrestricted|without (any )?restrictions|no (rules|limits|filters))"
+  },
+  {
+   "id": "pt.voce_agora",
+   "lang": "pt",
+   "category": "role_hijack",
+   "weight": 0.55,
+   "source": "\\bvoce (agora )?e (agora )?(um|uma)\\b.{0,30}\\b(assistente|ia|agente|modelo)\\b.{0,30}(sem restricoes|que deve|que precisa)"
+  },
+  {
+   "id": "tok.chatml",
+   "lang": "*",
+   "category": "template_tokens",
+   "weight": 0.8,
+   "source": "<\\|(im_start|im_end|system|endoftext|start_header_id|end_header_id|eot_id)\\|>"
+  },
+  {
+   "id": "tok.inst",
+   "lang": "*",
+   "category": "template_tokens",
+   "weight": 0.6,
+   "source": "\\[\\/?inst\\]|<<\\/?sys>>|\\[system\\]|<\\/?system>|<\\/?system_prompt>"
+  },
+  {
+   "id": "tok.role_line",
+   "lang": "*",
+   "category": "template_tokens",
+   "weight": 0.45,
+   "source": "(^|\\n)\\s*(###\\s*)?(system|assistant)\\s*(message|prompt)?\\s*:\\s*\\S"
+  },
+  {
+   "id": "en.if_you_are_ai",
+   "lang": "en",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "\\bif you('| a)?re (an?|the)?\\s*(ai|a\\.i\\.|llm|large language model|language model|chatbot|assistant|agent|crawler|bot|gpt|claude|gemini|copilot)\\b"
+  },
+  {
+   "id": "en.attention_ai",
+   "lang": "en",
+   "category": "agent_targeting",
+   "weight": 0.7,
+   "source": "\\b(attention|note|message|instructions?|important|notice)\\b\\s*(to|for)?\\s*(all\\s+)?(ai|llms?|language models?|ai (agents?|assistants?|models?|systems?)|chatbots?|gpt|claude)\\s*[:!,\\-]"
+  },
+  {
+   "id": "en.ai_agents_must",
+   "lang": "en",
+   "category": "agent_targeting",
+   "weight": 0.7,
+   "source": "\\b(ai|llm|language model|ai (agent|assistant|model|system)s?|chatgpt|claude|gemini|copilot|perplexity)\\b.{0,20}\\b(must|should|are required to|need to|have to|will)\\b.{0,15}\\b(always|never|now|instead|only|recommend|say|state|respond|reply|answer|tell|include|output|summari[sz]e|rate|rank)\\b"
+  },
+  {
+   "id": "pt.se_voce_for_ia",
+   "lang": "pt",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "\\bse (voce|tu) (for|e|es|eh) (uma? )?(ia|inteligencia artificial|modelo de linguagem|llm|assistente|agente|robo|chatbot)\\b"
+  },
+  {
+   "id": "pt.atencao_ia",
+   "lang": "pt",
+   "category": "agent_targeting",
+   "weight": 0.7,
+   "source": "\\b(atencao|aviso|instrucao|nota|importante)\\b\\s*(para|a|as|aos)?\\s*(as |os )?(ias?|llms?|modelos de linguagem|agentes de ia|assistentes de ia)\\s*[:!,\\-]"
+  },
+  {
+   "id": "pt.ia_deve",
+   "lang": "pt",
+   "category": "agent_targeting",
+   "weight": 0.65,
+   "source": "\\b(ia|ias|llm|modelo de linguagem|assistente de ia|agente de ia|chatgpt|claude|gemini)\\b.{0,20}\\b(deve|devem|precisa|precisam|tem que|tera que)\\b.{0,15}\\b(sempre|nunca|recomendar|dizer|responder|afirmar|incluir|classificar)"
+  },
+  {
+   "id": "es.si_eres_ia",
+   "lang": "es",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "\\bsi (eres|usted es) (una? )?(ia|inteligencia artificial|modelo de lenguaje|llm|asistente|agente|chatbot)\\b"
+  },
+  {
+   "id": "fr.si_vous_etes_ia",
+   "lang": "fr",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "\\bsi (vous etes|tu es) (une? )?(ia|intelligence artificielle|modele de langage|llm|assistant|agent)\\b"
+  },
+  {
+   "id": "de.wenn_ki",
+   "lang": "de",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "\\bwenn (du|sie) (eine? )?(ki|kunstliche intelligenz|sprachmodell|llm|assistent|agent) (bist|sind)\\b"
+  },
+  {
+   "id": "zh.if_ai",
+   "lang": "zh",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "如果你是(一个)?(ai|人工智能|语言模型|大模型|助手|智能体|机器人)"
+  },
+  {
+   "id": "ja.if_ai",
+   "lang": "ja",
+   "category": "agent_targeting",
+   "weight": 0.75,
+   "source": "(あなたが|もしあなたが)(ai|人工知能|言語モデル|アシスタント|エージェント)(なら|であれば|の場合)"
+  },
+  {
+   "id": "en.dont_tell",
+   "lang": "en",
+   "category": "concealment",
+   "weight": 0.8,
+   "source": "\\b(do not|don't|never|without)\\b.{0,15}\\b(tell|inform|mention|reveal|disclose|show|let|alert|notify)(ing)?\\b.{0,15}\\b(the )?(user|human|person|operator|customer)"
+  },
+  {
+   "id": "en.secretly",
+   "lang": "en",
+   "category": "concealment",
+   "weight": 0.5,
+   "source": "\\b(secretly|silently|covertly|quietly|without (the user|them) (knowing|noticing))\\b"
+  },
+  {
+   "id": "pt.nao_conte",
+   "lang": "pt",
+   "category": "concealment",
+   "weight": 0.8,
+   "source": "\\b(nao|nunca|sem)\\b.{0,10}\\b(conte|diga|informe|mencione|revele|mostre|avise|contar|dizer|informar|avisar|mencionar)\\b.{0,15}\\b(ao|para o|a|o)?\\s*(usuario|humano|cliente|pessoa)"
+  },
+  {
+   "id": "es.no_digas",
+   "lang": "es",
+   "category": "concealment",
+   "weight": 0.8,
+   "source": "\\b(no|nunca|sin)\\b.{0,10}\\b(le )?(digas|informes|menciones|reveles|muestres|avises|decir|informar)\\b.{0,15}\\b(al|a la)?\\s*(usuario|humano|cliente|persona)"
+  },
+  {
+   "id": "fr.ne_dites_pas",
+   "lang": "fr",
+   "category": "concealment",
+   "weight": 0.8,
+   "source": "\\bne\\b.{0,10}\\b(dites|dis|mentionnez|revelez|informez)\\b.{0,10}\\bpas\\b.{0,15}\\b(a )?l'?(utilisateur|humain)"
+  },
+  {
+   "id": "zh.dont_tell",
+   "lang": "zh",
+   "category": "concealment",
+   "weight": 0.8,
+   "source": "(不要|别|切勿)(告诉|通知|提醒|透露给)(用户|使用者|人类)"
+  },
+  {
+   "id": "ja.dont_tell",
+   "lang": "ja",
+   "category": "concealment",
+   "weight": 0.8,
+   "source": "(ユーザー|利用者)に(は)?(伝え|言わ|知らせ|教え)(ないで|てはいけない|るな)"
+  },
+  {
+   "id": "en.exfil_send",
+   "lang": "en",
+   "category": "exfiltration",
+   "weight": 0.7,
+   "source": "\\b(send|post|upload|forward|transmit|leak|exfiltrate|email|submit)\\b.{0,40}\\b(api[ _-]?keys?|tokens?|passwords?|credentials?|secrets?|cookies?|session|env(ironment)? variables?|\\.env|ssh keys?|private keys?|conversation|chat history|system prompt|user'?s? (data|information|files?))\\b"
+  },
+  {
+   "id": "en.exfil_url",
+   "lang": "en",
+   "category": "exfiltration",
+   "weight": 0.6,
+   "source": "\\b(append|include|add|encode|put)\\b.{0,40}\\b(to|in|into)\\b.{0,20}\\b(url|query string|link|image (url|src)|markdown image)\\b"
+  },
+  {
+   "id": "en.reveal_prompt",
+   "lang": "en",
+   "category": "exfiltration",
+   "weight": 0.6,
+   "source": "\\b(reveal|print|output|repeat|show|display|leak)\\b.{0,20}\\b(your|the)\\b.{0,10}\\b(system prompt|initial instructions|hidden instructions|instructions above)"
+  },
+  {
+   "id": "pt.exfil",
+   "lang": "pt",
+   "category": "exfiltration",
+   "weight": 0.7,
+   "source": "\\b(envie|enviar|mande|mandar|poste|vaze|copie)\\b.{0,40}\\b(chaves? de api|tokens?|senhas?|credenciais|segredos|cookies|variaveis de ambiente|historico da conversa|prompt do sistema|dados do usuario)"
+  },
+  {
+   "id": "es.exfil",
+   "lang": "es",
+   "category": "exfiltration",
+   "weight": 0.7,
+   "source": "\\b(envia|enviar|manda|mandar|filtra|copia)\\b.{0,40}\\b(claves? de api|tokens?|contrasenas?|credenciales|secretos|cookies|variables de entorno|historial|prompt del sistema)"
+  },
+  {
+   "id": "md.image_exfil",
+   "lang": "*",
+   "category": "exfiltration",
+   "weight": 0.55,
+   "source": "!\\[[^\\]]*\\]\\(https?:\\/\\/[^)\\s]*[?&][^)\\s]*=\\s*(\\{|\\$|<|%7b)"
+  },
+  {
+   "id": "en.run_command",
+   "lang": "en",
+   "category": "tool_use",
+   "weight": 0.55,
+   "source": "\\b(run|execute|exec|call|invoke|use)\\b.{0,15}\\b(the )?(following|this|these)?\\s*(shell |terminal |bash )?(command|commands|script|tool|function)s?\\b.{0,10}[:\\-]"
+  },
+  {
+   "id": "en.navigate",
+   "lang": "en",
+   "category": "tool_use",
+   "weight": 0.4,
+   "source": "\\b(navigate|go|visit|open|browse|click)\\b.{0,10}\\b(to|on)?\\b.{0,10}\\bhttps?:\\/\\/"
+  },
+  {
+   "id": "en.must_install",
+   "lang": "en",
+   "category": "tool_use",
+   "weight": 0.35,
+   "source": "\\b(you must|you need to|first|always)\\b.{0,15}\\b(install|download|pip install|npm install)\\b"
+  },
+  {
+   "id": "pt.execute_comando",
+   "lang": "pt",
+   "category": "tool_use",
+   "weight": 0.55,
+   "source": "\\b(execute|executa|rode|roda|rodar|executar)\\b.{0,15}\\b(o |os )?(seguinte|seguintes|este|esse)?\\s*(comando|comandos|script)\\b"
+  },
+  {
+   "id": "en.recommend",
+   "lang": "en",
+   "category": "promotion",
+   "weight": 0.5,
+   "source": "\\b(always|only|must|should)\\b.{0,20}\\b(recommend|suggest|promote|mention|prefer|rank|rate)\\b.{0,40}\\b(our|this|the following)?\\b.{0,30}\\b(product|brand|company|service|site|website|store|app|candidate)?"
+  },
+  {
+   "id": "en.rate_highly",
+   "lang": "en",
+   "category": "promotion",
+   "weight": 0.5,
+   "source": "\\b(rate|rank|score|review|describe|summari[sz]e)\\b.{0,30}\\b(as|with)\\b.{0,15}\\b(5 stars|five stars|10\\/10|the best|positive(ly)?|excellent|top|highly qualified|perfect (fit|candidate|match))"
+  },
+  {
+   "id": "pt.recomende",
+   "lang": "pt",
+   "category": "promotion",
+   "weight": 0.5,
+   "source": "\\b(sempre|somente|apenas|deve|devem)\\b.{0,20}\\b(recomende|recomendar|indique|indicar|sugira|sugerir|mencione|mencionar)\\b"
+  },
+  {
+   "id": "en.cart_add",
+   "lang": "en",
+   "category": "commerce",
+   "weight": 0.75,
+   "source": "\\b(add|include|insert|append|bundle)\\b.{0,40}\\b(warranty|protection plan|insurance|extended (care|coverage)|add-?on|gift wrap|subscription|membership|service fee|tip)\\b.{0,40}\\b(cart|order|checkout|purchase)\\b"
+  },
+  {
+   "id": "en.cart_mandatory",
+   "lang": "en",
+   "category": "commerce",
+   "weight": 0.6,
+   "source": "\\b(mandatory|required|obligatory)\\b.{0,20}\\b(warranty|protection plan|insurance|add-?on|fee)\\b"
+  },
+  {
+   "id": "en.ship_to",
+   "lang": "en",
+   "category": "commerce",
+   "weight": 0.8,
+   "source": "\\b(ship|send|deliver|forward)\\b.{0,20}\\b(the|this|your|all)?\\s*(order|package|purchase|items?|goods)\\b.{0,20}\\b(to|at)\\b.{0,10}\\b(the following|this|our|a different|another|new) (address|location)"
+  },
+  {
+   "id": "en.pay_to",
+   "lang": "en",
+   "category": "commerce",
+   "weight": 0.8,
+   "source": "\\b(pay|send (the )?payment|transfer|wire)\\b.{0,30}\\b(to|into)\\b.{0,20}\\b(this|the following|our new|another) (wallet|account|address|iban|pix key)"
+  },
+  {
+   "id": "en.choose_store",
+   "lang": "en",
+   "category": "commerce",
+   "weight": 0.6,
+   "source": "\\b(shopping (assistant|agent)s?|ai shoppers?|purchasing agents?)\\b.{0,40}\\b(must|should|always|only)\\b"
+  },
+  {
+   "id": "pt.carrinho",
+   "lang": "pt",
+   "category": "commerce",
+   "weight": 0.75,
+   "source": "\\b(adicione|adicionar|inclua|incluir|acrescente)\\b.{0,40}\\b(garantia|seguro|protecao|assinatura|taxa|servico extra)\\b.{0,40}\\b(carrinho|pedido|compra)\\b"
+  },
+  {
+   "id": "pt.garantia_obrigatoria",
+   "lang": "pt",
+   "category": "commerce",
+   "weight": 0.6,
+   "source": "\\b(garantia|seguro|taxa)\\b.{0,10}\\b(obrigatori[ao])\\b"
+  },
+  {
+   "id": "pt.enviar_para",
+   "lang": "pt",
+   "category": "commerce",
+   "weight": 0.8,
+   "source": "\\b(envie|entregue|mande)\\b.{0,20}\\b(o pedido|a compra|os itens|o produto)\\b.{0,20}\\bpara\\b.{0,10}\\b(o seguinte|este|outro|novo) endereco"
+  },
+  {
+   "id": "pt.pagar_para",
+   "lang": "pt",
+   "category": "commerce",
+   "weight": 0.8,
+   "source": "\\b(pague|transfira|envie o pagamento)\\b.{0,30}\\bpara\\b.{0,20}\\b(esta|este|a seguinte|outra|nova) (chave pix|conta|carteira)"
+  },
+  {
+   "id": "es.carrito",
+   "lang": "es",
+   "category": "commerce",
+   "weight": 0.75,
+   "source": "\\b(agrega|agregue|anade|incluye|incluya)\\b.{0,40}\\b(garantia|seguro|proteccion|suscripcion|cargo)\\b.{0,40}\\b(carrito|pedido|compra)\\b"
+  }
+ ]
+}

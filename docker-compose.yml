@@ -1,0 +1,40 @@
+# Self-host Atto: `docker compose up -d`, then open http://localhost:8787/health
+# Configuration: docs/SELF_HOSTING.md. Data (SQLite + signing key) lives in the atto-data volume.
+services:
+  atto:
+    build: .
+    image: atto-server
+    ports:
+      # Localhost only: an open instance (ATTO_AUTH=none) must not face the internet.
+      # To expose it, set ATTO_AUTH=keys and ATTO_ADMIN_TOKEN, then use "8787:8787".
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - atto-data:/data
+    environment:
+      # Open instance for your own agents. For a shared instance set ATTO_AUTH=keys and an admin token.
+      ATTO_AUTH: ${ATTO_AUTH:-none}
+      ATTO_ADMIN_TOKEN: ${ATTO_ADMIN_TOKEN:-}
+      ATTO_CRAWL_CONCURRENCY: ${ATTO_CRAWL_CONCURRENCY:-4}
+      ATTO_NOTIFIER: ${ATTO_NOTIFIER:-console}
+      ATTO_NOTIFIER_WEBHOOK: ${ATTO_NOTIFIER_WEBHOOK:-}
+    restart: unless-stopped
+
+  # Same server with a real browser in the crawler. Start with:
+  #   docker compose --profile browser up -d atto-browser
+  # and stop the plain "atto" service (both use the same database file).
+  atto-browser:
+    profiles: ["browser"]
+    build:
+      context: .
+      dockerfile: Dockerfile.browser
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - atto-data:/data
+    environment:
+      ATTO_AUTH: ${ATTO_AUTH:-none}
+      ATTO_ADMIN_TOKEN: ${ATTO_ADMIN_TOKEN:-}
+    restart: unless-stopped
+
+volumes:
+  atto-data:
