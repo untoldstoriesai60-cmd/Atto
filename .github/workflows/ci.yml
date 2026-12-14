@@ -16,8 +16,8 @@ jobs:
         include:
           - os: windows-latest
             node: 22
-          - os: macos-latest
-            node: 22
+          # macOS runners were never assigned to this repository's jobs; add
+          # "- os: macos-latest / node: 22" back here if your plan provides them.
     defaults:
       run:
         working-directory: packages/atto-verify
