@@ -3,6 +3,8 @@
 // (connect it to email, SMS or chat there). Per-source webhooks are signed with the
 // instance key so receivers can check they came from this instance.
 
+import { assertPublic } from 'atto-verify';
+
 export class Notifier {
   constructor(cfg, signer, fetchImpl = globalThis.fetch) {
     this.cfg = cfg;
@@ -22,7 +24,11 @@ export class Notifier {
       return { delivered: 'console' };
     }
     try {
+      const u = new URL(url);
+      if (!/^https?:$/.test(u.protocol)) throw new Error('webhook must be http(s)');
+      if (!this.cfg.allowPrivate) await assertPublic(u.hostname); // a customer-supplied URL must not reach the internal network
       const res = await this.fetchImpl(url, {
+        redirect: 'manual',
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-atto-kid': kid, 'x-atto-signature': signature },
         body: JSON.stringify(body),

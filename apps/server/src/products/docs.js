@@ -40,6 +40,7 @@ export class Docs {
     const u = list(urls);
     if (!vendor || !u.length) throw new HttpError(400, 'vendor and urls are required');
     for (const x of u) if (!parseUrl(x)) throw new HttpError(400, `invalid URL ${x}`);
+    if (webhook && !/^https?:\/\//i.test(webhook)) throw new HttpError(400, 'webhook must be an http(s) URL');
     const domains = list(official_domains).length ? list(official_domains) : [...new Set(u.map((x) => splitHost(parseUrl(x).hostname).registrable))];
     const id = 'src_' + randomBytes(6).toString('hex');
     this.db.prepare(`insert into docs_sources(id, vendor, urls, official_domains, official_scopes, official_maintainers, owner_key, webhook, created_at)

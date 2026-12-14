@@ -205,3 +205,21 @@ test('crowd signals: anonymous reports from several agents raise a finding', asy
     await web.close();
   }
 });
+
+test('SSRF guards: webhooks and crawls never reach private addresses unless allowed', async () => {
+  const internal = await site({ '/hook': '{}', '/robots.txt': { type: 'text/plain', body: '' }, '/x': '<p>internal</p>' });
+  const s = await server({ allowPrivate: false, log: 'silent' });
+  try {
+    const sent = await s.ctx.notifier.send({ type: 'docs.alert', text: 't' }, { webhook: `${internal.base}/hook` });
+    assert.equal(sent.delivered, 'failed');
+    assert.match(sent.error, /private address/);
+    assert.equal((await s.post('/v1/docs/sources', { vendor: 'A', urls: ['https://a.example/'], webhook: 'file:///etc/passwd' })).status, 400);
+    s.ctx.crawler.enqueue(`${internal.base}/x`);
+    const [r] = await s.ctx.crawler.drain({ maxRounds: 3 });
+    assert.match(r.error, /private address/);
+    assert.equal(internal.hits.length, 0, 'nothing reached the internal server');
+  } finally {
+    await s.close();
+    await internal.close();
+  }
+});

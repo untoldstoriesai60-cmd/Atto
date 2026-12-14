@@ -12,7 +12,7 @@ import { checkParity as runParity, compareViews } from './detectors/parity.js';
 import { pageProvenanceFindings, domainProvenanceFindings } from './detectors/provenance.js';
 import { scanInjection, injectionScore } from './detectors/injection.js';
 import { scanCommands, extractInstalls } from './detectors/commands.js';
-import { fetchAs, isTextual, IDENTITIES, FetchError } from './fetcher.js';
+import { fetchAs, isTextual, IDENTITIES, FetchError, assertPublic } from './fetcher.js';
 import { LocalList, listFindings, isAllowed } from './lists.js';
 import { urlHashes, canonicalize, splitHost, parseUrl, hashExpressions, sha256Hex } from './url.js';
 import { registryInfo, osvAdvisories } from './detectors/packages.js';
@@ -28,7 +28,7 @@ export const VERSION = '0.1.0';
 export {
   CHECKS, SEVERITIES, STATUSES, LocalList, buildVerdict, finding, severityRank, inspectUrl, analyzeContent, checkPackageFindings,
   splitHost, parseUrl, hashExpressions, sha256Hex, registryInfo, osvAdvisories, rdapDomain, pageProvenanceFindings, domainProvenanceFindings, isTextual, IDENTITIES, FetchError,
-  parseHtml, sanitize, wrapUntrusted, addPatterns, scanInjection, parsePackageSpec,
+  assertPublic, parseHtml, sanitize, wrapUntrusted, addPatterns, scanInjection, parsePackageSpec,
   extractOffer, compareOffers, checkCart, parseAmount,
   canonicalJson, signObject, verifyObject, verifyReceipt, verifyChain, generateSigningKey, publicJwkFromPrivatePem, entryHash, sha256, injectionScore, scanCommands, extractInstalls, compareViews, urlHashes, canonicalize, fetchAs,
 };

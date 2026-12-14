@@ -53,7 +53,8 @@ function isPrivateAddress(ip) {
     x.startsWith('::ffff:') && isPrivateAddress(x.slice(7));
 }
 
-async function assertPublic(hostname) {
+/** Throws FetchError('private_address') if the host resolves to a private, loopback or link-local address. */
+export async function assertPublic(hostname) {
   const host = hostname.replace(/^\[|\]$/g, '');
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => {
     throw new FetchError(`DNS lookup failed for ${host}`, 'dns');

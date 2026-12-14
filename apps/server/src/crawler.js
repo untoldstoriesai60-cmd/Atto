@@ -5,6 +5,7 @@
 // caught), feeds the Inject Feed and lets Contact hunt for fake support numbers.
 
 import { robotsAllows } from 'atto-verify/robots';
+import { assertPublic } from 'atto-verify';
 import { parseUrl, readContentSafe } from './util.js';
 import { withFindings } from './verdict.js';
 import { nowIso } from './db.js';
@@ -58,6 +59,7 @@ export class Crawler {
   }
 
   async process(item) {
+    if (!this.cfg.allowPrivate) await assertPublic(parseUrl(item.url).hostname); // before robots.txt is fetched
     if (this.cfg.respectRobots && !(await robotsAllows(item.url, 'AttoBot', { fetchImpl: this.fetchImpl }).catch(() => true))) {
       this.db.prepare("update crawl_queue set status = 'skipped', last_error = 'robots.txt' where id = ?").run(item.id);
       return { url: item.url, skipped: 'robots.txt' };

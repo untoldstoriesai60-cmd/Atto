@@ -38,6 +38,8 @@ Agents increasingly hand users phone numbers and emails found on the web, and fa
 
 The crawler hunts: a phone number or email that appears next to a registered brand's name on a page the brand does not own is recorded as a sighting; enough sightings on different pages make it `suspected_scam`. Phone numbers match with or without country code.
 
+On a shared instance, brand names are first come, first served and an unverified brand has no effect on lookups (only verified channels count), but an admin should still review registrations so a real brand is not squatted by name.
+
 ## Atto Merchant
 
 Before an agent pays. The check combines:
